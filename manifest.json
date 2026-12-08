@@ -1,0 +1,12 @@
+{
+  "name": "Bloom Manager",
+  "short_name": "Bloom Manager",
+  "start_url": "./portal.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b22025",
+  "icons": [
+    { "src": "bloom-logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "B-big-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
