@@ -293,7 +293,7 @@ $('loginForm').addEventListener('submit', async (e) => {
     // user's session is established, so admin.html / handover.html can never
     // restore the prior user's cached screen. Firebase Auth state lives in
     // IndexedDB, so this does not disturb the sign-in below.
-    try { localStorage.clear(); sessionStorage.clear(); } catch(_) {}
+    clearBranchStorage();
     // Establish the 'delivery-sso' mirror FIRST, so Customer Care's ?sso=1
     // auto-login can reuse it the instant the portal cards appear (the previous
     // order let the cards render before the mirror persisted). [DEFAULT] stays the
@@ -315,6 +315,18 @@ $('loginForm').addEventListener('submit', async (e) => {
   }
 });
 
+// Wipe this origin's cached app sessions, EXCEPT the Bloom Online Store's
+// bloom_os_* keys: the online apps share this origin (bloompharmacy.github.io)
+// and keep their own sessions there. A plain localStorage.clear() logged
+// online users out whenever someone signed in or out here.
+function clearBranchStorage() {
+  for (const store of [localStorage, sessionStorage]) {
+    try {
+      for (const k of Object.keys(store)) { if (!k.startsWith('bloom_os_')) store.removeItem(k); }
+    } catch(_) {}
+  }
+}
+
 $('forgotBtn').addEventListener('click', async () => {
   const email = ($('email').value || '').trim();
   showLoginMsg('', '');
@@ -335,13 +347,13 @@ $('signOutBtn').addEventListener('click', async () => {
   // to admin/handover in this browser) starts clean — not on the prior user's
   // bloom_hs / bloom_ho / admin SS_KEY. Firebase Auth lives in IndexedDB, already
   // cleared by the signOut() calls above.
-  try { localStorage.clear(); sessionStorage.clear(); } catch(_) {}
+  clearBranchStorage();
   $('email').value = ''; $('password').value = '';
   showLoginMsg('', '');
   show('loginView');
 });
 
-console.log('[Bloom Portal] Build: 2026-12-07 — v1 (unified portal)');
+console.log('[Bloom Portal] Build: 2026-12-09 — v1.1 (keeps bloom_os_* online sessions)');
 </script>
 </body>
 </html>
